@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXA | Future of Shopping</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Add Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#00d9ff',
+                        secondary: '#ff00d6',
+                        accent: '#00ff9d',
+                        dark: '#0a0a1a',
+                        darker: '#050510',
+                        light: '#f0f5ff',
+                        glass: 'rgba(255, 255, 255, 0.05)',
+                        glassBorder: 'rgba(255, 255, 255, 0.1)',
+                      },
+                    backgroundImage: {
+                        'gradient-primary': 'linear-gradient(45deg, #00d9ff, #ff00d6)',
+                        'gradient-primary-secondary': 'linear-gradient(45deg, #00d9ff, #ff00d6)',
+                        'gradient-primary-accent': 'linear-gradient(45deg, #00d9ff, #ff00d6, #00ff9d)',
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-cart': 'pulseCart 0.5s ease',
+                        'fade-in-up': 'fadeInUp 1s ease-out forwards',
+                        'slide-in-left': 'slideInLeft 1s ease-out forwards',
+                        'slide-in-right': 'slideInRight 1s ease-out forwards',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        pulseCart: {
+                            '0%': { transform: 'scale(1)' },
+                            '50%': { transform: 'scale(1.2)' },
+                            '100%': { transform: 'scale(1)' },
+                        },
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(30px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        slideInLeft: {
+                            '0%': { opacity: '0', transform: 'translateX(-50px)' },
+                            '100%': { opacity: '1', transform: 'translateX(0)' },
+                        },
+                        slideInRight: {
+                            '0%': { opacity: '0', transform: 'translateX(50px)' },
+                            '100%': { opacity: '1', transform: 'translateX(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer base {
+            * {
+                transition: all 0.3s ease;
+            }
+            html {
+                scroll-behavior: smooth;
+            }
+            body {
+                background-image: 
+                    radial-gradient(circle at 15% 50%, rgba(0, 217, 255, 0.05) 0%, transparent 25%),
+                    radial-gradient(circle at 85% 30%, rgba(255, 0, 214, 0.05) 0%, transparent 25%);
+            }
+            body.light-theme {
+                background: linear-gradient(135deg, #f0f5ff 0%, #e6eefe 100%);
+                color: #0a0a1a;
+            }
+            body.light-theme .text-light {
+                color: #0a0a1a !important;
+            }
+            body.light-theme .bg-darker {
+                background: #f0f5ff !important;
+            }
+            body.light-theme .bg-dark {
+                background: #e6eefe !important;
+            }
+            body.light-theme .bg-glass {
+                background: rgba(0, 0, 0, 0.05) !important;
+                border: 1px solid rgba(0, 0, 0, 0.1) !important;
+            }
+            body.light-theme .border-glassBorder {
+                border-color: rgba(0, 0, 0, 0.1) !important;
+            }
+        }
+        
+        @layer utilities {
+            .text-gradient {
+                background: linear-gradient(45deg, #00d9ff, #ff00d6, #00ff9d);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+            }
+            .bg-glass {
+                background: rgba(255, 255, 255, 0.05);
+                backdrop-filter: blur(10px);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+            }
+            .hero-slide {
+                opacity: 0;
+                transform: translateX(100%);
+                transition: all 0.5s ease-in-out;
+            }
+            .hero-slide.active {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            .hero-slide.prev {
+                transform: translateX(-100%);
+            }
+            .animation-delay-200 {
+                animation-delay: 0.2s;
+            }
+            .animation-delay-400 {
+                animation-delay: 0.4s;
+            }
+            .animation-delay-600 {
+                animation-delay: 0.6s;
+            }
+            .animation-delay-1000 {
+                animation-delay: 1s;
+            }
+            .animation-delay-2000 {
+                animation-delay: 2s;
+            }
+        }
+    </style>
+</head>
+<body class="bg-darker text-light min-h-screen">
+    <!-- Welcome Animation -->
+    <div class="welcome-overlay fixed inset-0 bg-darker flex items-center justify-center z-50 opacity-100 transition-opacity duration-1000" id="welcome-overlay">
+        <div class="welcome-text text-4xl md:text-6xl font-extrabold text-gradient animate-pulse">Welcome to NEXA Store</div>
+    </div>
+
+    <!-- Shopping Cart Sidebar -->
+    <div class="cart-sidebar fixed top-0 right-[-100%] md:right-[-400px] w-full md:w-[400px] h-screen bg-dark border-l border-glassBorder z-40 p-5 overflow-y-auto transition-all duration-400 ease" id="cart-sidebar">
+        <div class="cart-header flex justify-between items-center mb-8 pb-4 border-b border-glassBorder">
+            <h2 class="cart-title text-xl font-semibold text-primary">Your Cart</h2>
+            <button class="close-cart text-light text-xl bg-transparent border-none cursor-pointer" id="close-cart">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="cart-items mb-8" id="cart-items">
+            <!-- Cart items will be added dynamically -->
+        </div>
+        <div class="cart-total flex justify-between text-xl font-semibold mb-5 pt-5 border-t border-glassBorder">
+            <span>Total:</span>
+            <span id="cart-total-price">$0.00</span>
+        </div>
+        <button class="checkout-btn w-full py-4 rounded-full bg-gradient-primary text-white font-semibold border-none transition-all duration-300 hover:translate-y-[-3px] hover:shadow-[0_6px_20px_rgba(0,217,255,0.4)] cursor-pointer">Proceed to Checkout</button>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-[rgba(5,5,16,0.8)] backdrop-blur border-b border-glassBorder sticky top-0 z-30">
+        <div class="container mx-auto px-5">
+            <div class="header-content flex justify-between items-center py-4">
+                <div class="logo text-2xl font-extrabold text-gradient flex items-center">
+                    <i class="fas fa-shopping-bag mr-2"></i>
+                    NEXA
+                </div>
+                
+                <nav id="nav">
+                    <button class="mobile-menu-btn md:hidden text-light text-2xl bg-transparent border-none cursor-pointer" id="menu-toggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <ul class="hidden md:flex list-none gap-8">
+                        <li><a href="#home" class="text-light no-underline font-medium transition-all duration-300 hover:text-primary relative after:content-[''] after:absolute after:left-0 after:bottom-[-5px] after:w-0 after:h-0.5 after:bg-gradient-to-r after:from-primary after:to-secondary after:transition-all after:duration-300 hover:after:w-full">Home</a></li>
+                        <li><a href="#products" class="text-light no-underline font-medium transition-all duration-300 hover:text-primary relative after:content-[''] after:absolute after:left-0 after:bottom-[-5px] after:w-0 after:h-0.5 after:bg-gradient-to-r after:from-primary after:to-secondary after:transition-all after:duration-300 hover:after:w-full">Products</a></li>
+                        <li><a href="#categories" class="text-light no-underline font-medium transition-all duration-300 hover:text-primary relative after:content-[''] after:absolute after:left-0 after:bottom-[-5px] after:w-0 after:h-0.5 after:bg-gradient-to-r after:from-primary after:to-secondary after:transition-all after:duration-300 hover:after:w-full">Categories</a></li>
+                        <li><a href="#deals" class="text-light no-underline font-medium transition-all duration-300 hover:text-primary relative after:content-[''] after:absolute after:left-0 after:bottom-[-5px] after:w-0 after:h-0.5 after:bg-gradient-to-r after:from-primary after:to-secondary after:transition-all after:duration-300 hover:after:w-full">Deals</a></li>
+                        <li><a href="#about" class="text-light no-underline font-medium transition-all duration-300 hover:text-primary relative after:content-[''] after:absolute after:left-0 after:bottom-[-5px] after:w-0 after:h-0.5 after:bg-gradient-to-r after:from-primary after:to-secondary after:transition-all after:duration-300 hover:after:w-full">About</a></li>
+                    </ul>
+                </nav>
+                
+                <div class="header-actions flex items-center gap-5">
+                    <button class="icon-btn bg-glass w-10 h-10 rounded-full flex items-center justify-center text-light border border-glassBorder transition-all duration-300 hover:bg-[rgba(0,217,255,0.1)] hover:border-primary hover:text-primary hover:translate-y-[-2px] cursor-pointer">
+                        <i class="fas fa-search"></i>
+                    </button>
+                    <button class="icon-btn bg-glass w-10 h-10 rounded-full flex items-center justify-center text-light border border-glassBorder transition-all duration-300 hover:bg-[rgba(0,217,255,0.1)] hover:border-primary hover:text-primary hover:translate-y-[-2px] cursor-pointer">
+                        <i class="fas fa-user"></i>
+                    </button>
+                    <button class="icon-btn bg-glass w-10 h-10 rounded-full flex items-center justify-center text-light border border-glassBorder transition-all duration-300 hover:bg-[rgba(0,217,255,0.1)] hover:border-primary hover:text-primary hover:translate-y-[-2px] relative cursor-pointer" id="cart-btn">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="cart-count absolute top-[-5px] right-[-5px] bg-secondary text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold" id="cart-count">0</span>
+                    </button>
+                    <div class="theme-toggle w-16 h-8 bg-glass rounded-full border border-glassBorder cursor-pointer overflow-hidden relative" id="theme-toggle">
+                        <div class="theme-toggle-track absolute inset-0 flex items-center justify-between px-2 text-xs">
+                            <i class="fas fa-sun text-yellow-400"></i>
+                            <i class="fas fa-moon text-blue-300"></i>
+                        </div>
+                        <div class="theme-toggle-thumb absolute w-6 h-6 bg-primary rounded-full top-1 left-1 transition-all duration-300" id="theme-thumb"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Hero Section -->
+    <section id="home" class="hero py-20 relative overflow-hidden">
+        <div class="container mx-auto px-5">
+            <div class="hero-content flex flex-col md:flex-row items-center gap-16">
+                <div class="hero-text flex-1 text-center md:text-left">
+                    <div class="hero-slider relative">
+                        <!-- Slide 1 -->
+                        <div class="hero-slide active">
+                            <h1 class="hero-title text-4xl md:text-5xl font-extrabold mb-5 text-gradient animate-fade-in-up">The Future of Shopping Is Here</h1>
+                            <p class="hero-subtitle text-lg text-[#a0a0d0] mb-8 leading-relaxed animate-fade-in-up animation-delay-200">Discover a revolutionary shopping experience with cutting-edge technology, personalized recommendations, and seamless checkout. Everything you need, delivered tomorrow.</p>
+                        </div>
+                        
+                        <!-- Slide 2 -->
+                        <div class="hero-slide absolute top-0 left-0 w-full">
+                            <h1 class="hero-title text-4xl md:text-5xl font-extrabold mb-5 text-gradient">AI-Powered Personalization</h1>
+                            <p class="hero-subtitle text-lg text-[#a0a0d0] mb-8 leading-relaxed">Experience shopping like never before with our advanced AI that learns your preferences and curates the perfect products just for you.</p>
+                        </div>
+                        
+                        <!-- Slide 3 -->
+                        <div class="hero-slide absolute top-0 left-0 w-full">
+                            <h1 class="hero-title text-4xl md:text-5xl font-extrabold mb-5 text-gradient">Lightning Fast Delivery</h1>
+                            <p class="hero-subtitle text-lg text-[#a0a0d0] mb-8 leading-relaxed">Get your orders delivered in under 2 hours with our revolutionary drone delivery network. The future is now.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="hero-buttons flex gap-4 justify-center md:justify-start animate-fade-in-up animation-delay-400">
+                        <button class="btn btn-primary py-3 px-7 rounded-full font-semibold cursor-pointer border-none bg-gradient-primary text-white shadow-[0_4px_15px_rgba(0,217,255,0.3)] transition-all duration-300 flex items-center gap-2 hover:translate-y-[-3px] hover:shadow-[0_6px_20px_rgba(0,217,255,0.4)]">
+                            <i class="fas fa-bolt"></i> Shop Now
+                        </button>
+                        <button class="btn btn-secondary py-3 px-7 rounded-full font-semibold cursor-pointer bg-transparent text-light border border-glassBorder transition-all duration-300 flex items-center gap-2 hover:border-primary hover:text-primary">
+                            <i class="fas fa-info-circle"></i> Learn More
+                        </button>
+                    </div>
+                    
+                    <!-- Slide indicators -->
+                    <div class="hero-indicators flex gap-2 justify-center md:justify-start mt-8">
+                        <button class="indicator w-3 h-3 rounded-full bg-primary transition-all duration-300 cursor-pointer" data-slide="0"></button>
+                        <button class="indicator w-3 h-3 rounded-full bg-gray-500 transition-all duration-300 cursor-pointer" data-slide="1"></button>
+                        <button class="indicator w-3 h-3 rounded-full bg-gray-500 transition-all duration-300 cursor-pointer" data-slide="2"></button>
+                    </div>
+                </div>
+                
+                <div class="hero-visual flex-1 relative mt-10 md:mt-0 animate-fade-in animation-delay-600">
+                    <div class="glow absolute w-72 h-72 bg-primary opacity-5 blur-3xl z-[-1] top-[-100px] right-[-100px]"></div>
+                    <div class="glow absolute w-72 h-72 bg-secondary opacity-5 blur-3xl z-[-1] bottom-[-100px] left-[-100px]"></div>
+                    
+                    <div class="floating-card bg-glass rounded-2xl p-6 shadow-lg absolute w-52 animate-float top-10 left-10">
+                        <h3 class="card-title font-semibold mb-3 text-primary">AI Personalization</h3>
+                        <p class="card-content text-sm text-[#a0a0d0]">Our algorithm learns your style and preferences</p>
+                    </div>
+                    
+                    <div class="floating-card bg-glass rounded-2xl p-6 shadow-lg absolute w-48 bottom-20 right-10 animate-float animation-delay-1000">
+                        <h3 class="card-title font-semibold mb-3 text-primary">AR Try-On</h3>
+                        <p class="card-content text-sm text-[#a0a0d0]">See how products look on you before buying</p>
+                    </div>
+                    
+                    <div class="floating-card bg-glass rounded-2xl p-6 shadow-lg absolute w-56 bottom-0 left-5 animate-float animation-delay-2000">
+                        <h3 class="card-title font-semibold mb-3 text-primary">Instant Delivery</h3>
+                        <p class="card-content text-sm text-[#a0a0d0]">Drone delivery within 2 hours of purchase</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Categories Section -->
+    <section id="categories" class="container mx-auto px-5 py-20">
+        <h2 class="section-title text-3xl md:text-4xl font-bold text-center mb-12 text-light">Shop by <span class="text-gradient">Category</span></h2>
+        
+        <div class="categories grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-20">
+            <div class="category-card bg-glass rounded-2xl p-8 text-center transition-all duration-300 cursor-pointer hover:translate-y-[-5px] hover:border-accent hover:shadow-lg">
+                <div class="category-icon w-18 h-18 bg-[rgba(0,255,157,0.1)] rounded-full flex items-center justify-center mx-auto mb-5 text-accent text-2xl">
+                    <i class="fas fa-mobile-alt"></i>
+                </div>
+                <h3 class="category-title text-xl mb-3 text-light">Electronics</h3>
+                <p class="category-count text-[#a0a0d0] text-sm">128 products</p>
+            </div>
+            
+            <div class="category-card bg-glass rounded-2xl p-8 text-center transition-all duration-300 cursor-pointer hover:translate-y-[-5px] hover:border-accent hover:shadow-lg">
+                <div class="category-icon w-18 h-18 bg-[rgba(0,255,157,0.1)] rounded-full flex items-center justify-center mx-auto mb-5 text-accent text-2xl">
+                    <i class="fas fa-tshirt"></i>
+                </div>
+                <h3 class="category-title text-xl mb-3 text-light">Fashion</h3>
+                <p class="category-count text-[#a0a0d0] text-sm">256 products</p>
+            </div>
+            
+            <div class="category-card bg-glass rounded-2xl p-8 text-center transition-all duration-300 cursor-pointer hover:translate-y-[-5px] hover:border-accent hover:shadow-lg">
+                <div class="category-icon w-18 h-18 bg-[rgba(0,255,157,0.1)] rounded-full flex items-center justify-center mx-auto mb-5 text-accent text-2xl">
+                    <i class="fas fa-couch"></i>
+                </div>
+                <h3 class="category-title text-xl mb-3 text-light">Home & Kitchen</h3>
+                <p class="category-count text-[#a0a0d0] text-sm">89 products</p>
+            </div>
+            
+            <div class="category-card bg-glass rounded-2xl p-8 text-center transition-all duration-300 cursor-pointer hover:translate-y-[-5px] hover:border-accent hover:shadow-lg">
+                <div class="category-icon w-18 h-18 bg-[rgba(0,255,157,0.1)] rounded-full flex items-center justify-center mx-auto mb-5 text-accent text-2xl">
+                    <i class="fas fa-heartbeat"></i>
+                </div>
+                <h3 class="category-title text-xl mb-3 text-light">Health & Beauty</h3>
+                <p class="category-count text-[#a0a0d0] text-sm">72 products</p>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Featured Products -->
+    <section id="products" class="container mx-auto px-5 py-20">
+        <h2 class="section-title text-3xl md:text-4xl font-bold text-center mb-12 text-light">Featured <span class="text-gradient">Products</span></h2>
+        
+        <div class="products-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-20">
+            <!-- Product 1 -->
+            <div class="product-card bg-glass border border-glassBorder rounded-2xl overflow-hidden transition-all duration-300 hover:translate-y-[-5px] hover:border-primary hover:shadow-lg">
+                <div class="product-image h-48 bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
+                    <i class="fas fa-headphones text-4xl text-white"></i>
+                </div>
+                <div class="product-info p-6">
+                    <h3 class="product-title text-lg font-semibold mb-2 text-light">Wireless Headphones Pro</h3>
+                    <p class="product-description text-[#a0a0d0] text-sm mb-4">Premium noise-canceling headphones with 30-hour battery life</p>
+                    <div class="product-price text-xl font-bold text-primary mb-4">$299.99</div>
+                    <button class="add-to-cart w-full py-3 rounded-full bg-gradient-primary text-white font-semibold border-none transition-all duration-300 hover:translate-y-[-2px] hover:shadow-lg cursor-pointer" data-id="1" data-name="Wireless Headphones Pro" data-price="299.99" data-image="headphones">
+                        <i class="fas fa-cart-plus mr-2"></i> Add to Cart
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Product 2 -->
+            <div class="product-card bg-glass border border-glassBorder rounded-2xl overflow-hidden transition-all duration-300 hover:translate-y-[-5px] hover:border-primary hover:shadow-lg">
+                <div class="product-image h-48 bg-gradient-to-br from-secondary to-accent flex items-center justify-center">
+                    <i class="fas fa-laptop text-4xl text-white"></i>
+                </div>
+                <div class="product-info p-6">
+                    <h3 class="product-title text-lg font-semibold mb-2 text-light">UltraBook X1</h3>
+                    <p class="product-description text-[#a0a0d0] text-sm mb-4">Lightweight laptop with 16GB RAM and 512GB SSD</p>
+                    <div class="product-price text-xl font-bold text-primary mb-4">$1,299.99</div>
+                    <button class="add-to-cart w-full py-3 rounded-full bg-gradient-primary text-white font-semibold border-none transition-all duration-300 hover:translate-y-[-2px] hover:shadow-lg cursor-pointer" data-id="2" data-name="UltraBook X1" data-price="1299.99" data-image="laptop">
+                        <i class="fas fa-cart-plus mr-2"></i> Add to Cart
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Product 3 -->
+            <div class="product-card bg-glass border border-glassBorder rounded-2xl overflow-hidden transition-all duration-300 hover:translate-y-[-5px] hover:border-primary hover:shadow-lg">
+                <div class="product-image h-48 bg-gradient-to-br from-accent to-primary flex items-center justify-center">
+                    <i class="fas fa-mobile-alt text-4xl text-white"></i>
+                </div>
+                <div class="product-info p-6">
+                    <h3 class="product-title text-lg font-semibold mb-2 text-light">SmartPhone Z</h3>
+                    <p class="product-description text-[#a0a0d0] text-sm mb-4">Latest flagship phone with AI camera and 5G connectivity</p>
+                    <div class="product-price text-xl font-bold text-primary mb-4">$899.99</div>
+                    <button class="add-to-cart w-full py-3 rounded-full bg-gradient-primary text-white font-semibold border-none transition-all duration-300 hover:translate-y-[-2px] hover:shadow-lg cursor-pointer" data-id="3" data-name="SmartPhone Z" data-price="899.99" data-image="phone">
+                        <i class="fas fa-cart-plus mr-2"></i> Add to Cart
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Product 4 -->
+            <div class="product-card bg-glass border border-glassBorder rounded-2xl overflow-hidden transition-all duration-300 hover:translate-y-[-5px] hover:border-primary hover:shadow-lg">
+                <div class="product-image h-48 bg-gradient-to-br from-primary to-accent flex items-center justify-center">
+                    <i class="fas fa-watch text-4xl text-white"></i>
+                </div>
+                <div class="product-info p-6">
+                    <h3 class="product-title text-lg font-semibold mb-2 text-light">Smart Watch Elite</h3>
+                    <p class="product-description text-[#a0a0d0] text-sm mb-4">Advanced fitness tracking with health monitoring</p>
+                    <div class="product-price text-xl font-bold text-primary mb-4">$399.99</div>
+                    <button class="add-to-cart w-full py-3 rounded-full bg-gradient-primary text-white font-semibold border-none transition-all duration-300 hover:translate-y-[-2px] hover:shadow-lg cursor-pointer" data-id="4" data-name="Smart Watch Elite" data-price="399.99" data-image="watch">
+                        <i class="fas fa-cart-plus mr-2"></i> Add to Cart
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Deals Section -->
+    <section id="deals" class="container mx-auto px-5 py-20">
+        <h2 class="section-title text-3xl md:text-4xl font-bold text-center mb-12 text-light">Special <span class="text-gradient">Deals</span></h2>
+        
+        <div class="deals-grid grid grid-cols-1 md:grid-cols-2 gap-8 mb-20">
+            <div class="deal-card bg-glass rounded-2xl p-8 transition-all duration-300 hover:translate-y-[-5px] hover:border-primary">
+                <div class="deal-badge bg-secondary text-white px-4 py-2 rounded-full text-sm font-semibold mb-4 inline-block">50% OFF</div>
+                <h3 class="deal-title text-2xl font-bold mb-4 text-light">Summer Electronics Sale</h3>
+                <p class="deal-description text-[#a0a0d0] mb-6">Get up to 50% off on all electronics. Limited time offer!</p>
+                <button class="deal-btn py-3 px-6 rounded-full bg-gradient-primary text-white font-semibold border-none transition-all duration-300 hover:translate-y-[-2px] hover:shadow-lg cursor-pointer">
+                    Shop Now
+                </button>
+            </div>
+            
+            <div class="deal-card bg-glass rounded-2xl p-8 transition-all duration-300 hover:translate-y-[-5px] hover:border-primary">
+                <div class="deal-badge bg-accent text-white px-4 py-2 rounded-full text-sm font-semibold mb-4 inline-block">FREE SHIPPING</div>
+                <h3 class="deal-title text-2xl font-bold mb-4 text-light">Free Drone Delivery</h3>
+                <p class="deal-description text-[#a0a0d0] mb-6">Free 2-hour drone delivery on orders over $100</p>
+                <button class="deal-btn py-3 px-6 rounded-full bg-gradient-primary text-white font-semibold border-none transition-all duration-300 hover:translate-y-[-2px] hover:shadow-lg cursor-pointer">
+                    Learn More
+                </button>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Features -->
+    <section class="container mx-auto px-5 py-20">
+        <h2 class="section-title text-3xl md:text-4xl font-bold text-center mb-12 text-light">Why <span class="text-gradient">Choose Us</span></h2>
+        
+        <div class="features grid grid-cols-1 md:grid-cols-3 gap-8 mb-20">
+            <!-- Feature 1 -->
+            <div class="feature-card bg-glass rounded-2xl p-8 text-center transition-all duration-300 hover:border-accent hover:translate-y-[-5px]">
+                <div class="feature-icon w-18 h-18 bg-[rgba(0,255,157,0.1)] rounded-full flex items-center justify-center mx-auto mb-5 text-accent text-2xl">
+                    <i class="fas fa-shipping-fast"></i>
+                </div>
+                <h3 class="feature-title text-xl mb-4 text-light">Lightning Fast Delivery</h3>
+                <p class="feature-description text-[#a0a0d0] leading-relaxed">Get your orders delivered in under 2 hours with our drone delivery network across major cities.</p>
+            </div>
+            
+            <!-- Feature 2 -->
+            <div class="feature-card bg-glass rounded-2xl p-8 text-center transition-all duration-300 hover:border-accent hover:translate-y-[-5px]">
+                <div class="feature-icon w-18 h-18 bg-[rgba(0,255,157,0.1)] rounded-full flex items-center justify-center mx-auto mb-5 text-accent text-2xl">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <h3 class="feature-title text-xl mb-4 text-light">Secure Payment</h3>
+                <p class="feature-description text-[#a0a0d0] leading-relaxed">Blockchain-powered transactions ensure your payments are secure and transparent.</p>
+            </div>
+            
+            <!-- Feature 3 -->
+            <div class="feature-card bg-glass rounded-2xl p-8 text-center transition-all duration-300 hover:border-accent hover:translate-y-[-5px]">
+                <div class="feature-icon w-18 h-18 bg-[rgba(0,255,157,0.1)] rounded-full flex items-center justify-center mx-auto mb-5 text-accent text-2xl">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <h3 class="feature-title text-xl mb-4 text-light">AI Personal Shopper</h3>
+                <p class="feature-description text-[#a0a0d0] leading-relaxed">Our AI learns your preferences and helps you discover products you'll love.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Brands Section -->
+    <section class="container mx-auto px-5 mb-20">
+        <h2 class="section-title text-3xl md:text-4xl font-bold text-center mb-12 text-light">Featured <span class="text-gradient">Brands</span></h2>
+        
+        <div class="brands-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-5">
+            <div class="brand-card bg-glass rounded-xl p-5 flex items-center justify-center h-24 transition-all duration-300 hover:translate-y-[-5px] hover:border-primary">
+                <div class="brand-logo text-lg font-semibold grayscale opacity-70 transition-all duration-300 hover:grayscale-0 hover:opacity-100">TechCorp</div>
+            </div>
+            <div class="brand-card bg-glass rounded-xl p-5 flex items-center justify-center h-24 transition-all duration-300 hover:translate-y-[-5px] hover:border-primary">
+                <div class="brand-logo text-lg font-semibold grayscale opacity-70 transition-all duration-300 hover:grayscale-0 hover:opacity-100">ElecTra</div>
+            </div>
+            <div class="brand-card bg-glass rounded-xl p-5 flex items-center justify-center h-24 transition-all duration-300 hover:translate-y-[-5px] hover:border-primary">
+                <div class="brand-logo text-lg font-semibold grayscale opacity-70 transition-all duration-300 hover:grayscale-0 hover:opacity-100">GadgetPro</div>
+            </div>
+            <div class="brand-card bg-glass rounded-xl p-5 flex items-center justify-center h-24 transition-all duration-300 hover:translate-y-[-5px] hover:border-primary">
+                <div class="brand-logo text-lg font-semibold grayscale opacity-70 transition-all duration-300 hover:grayscale-0 hover:opacity-100">FutureTech</div>
+            </div>
+            <div class="brand-card bg-glass rounded-xl p-5 flex items-center justify-center h-24 transition-all duration-300 hover:translate-y-[-5px] hover:border-primary">
+                <div class="brand-logo text-lg font-semibold grayscale opacity-70 transition-all duration-300 hover:grayscale-0 hover:opacity-100">InnovateX</div>
+            </div>
+            <div class="brand-card bg-glass rounded-xl p-5 flex items-center justify-center h-24 transition-all duration-300 hover:translate-y-[-5px] hover:border-primary">
+                <div class="brand-logo text-lg font-semibold grayscale opacity-70 transition-all duration-300 hover:grayscale-0 hover:opacity-100">SmartLife</div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Testimonials -->
+    <section class="container mx-auto px-5">
+        <h2 class="section-title text-3xl md:text-4xl font-bold text-center mb-12 text-light">What Our <span class="text-gradient">Customers Say</span></h2>
+        
+        <div class="testimonials mb-20">
+            <div class="testimonial-grid grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Testimonial 1 -->
+                <div class="testimonial-card bg-glass rounded-2xl p-8 transition-all duration-300 hover:translate-y-[-5px] hover:border-primary">
+                    <p class="testimonial-text text-[#a0a0d0] italic mb-5 leading-relaxed">"The shopping experience at NEXA is unlike anything I've seen before. The AR try-on feature saved me from buying clothes that wouldn't fit!"</p>
+                    <div class="testimonial-author flex items-center">
+                        <div class="author-avatar w-12 h-12 rounded-full overflow-hidden mr-4 bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
+                            <i class="fas fa-user text-white"></i>
+                        </div>
+                        <div class="author-details">
+                            <h4 class="font-semibold mb-1 text-light">Sarah Johnson</h4>
+                            <p class="text-[#a0a0d0] text-sm">Tech Influencer</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Testimonial 2 -->
+                <div class="testimonial-card bg-glass rounded-2xl p-8 transition-all duration-300 hover:translate-y-[-5px] hover:border-primary">
+                    <p class="testimonial-text text-[#a0a0d0] italic mb-5 leading-relaxed">"I was skeptical about drone delivery, but my order arrived in 47 minutes! This is the future of e-commerce without a doubt."</p>
+                    <div class="testimonial-author flex items-center">
+                        <div class="author-avatar w-12 h-12 rounded-full overflow-hidden mr-4 bg-gradient-to-br from-secondary to-accent flex items-center justify-center">
+                            <i class="fas fa-user text-white"></i>
+                        </div>
+                        <div class="author-details">
+                            <h4 class="font-semibold mb-1 text-light">Michael Chen</h4>
+                            <p class="text-[#a0a0d0] text-sm">Product Designer</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Testimonial 3 -->
+                <div class="testimonial-card bg-glass rounded-2xl p-8 transition-all duration-300 hover:translate-y-[-5px] hover:border-primary">
+                    <p class="testimonial-text text-[#a0a0d0] italic mb-5 leading-relaxed">"The AI recommendation system actually understands my style. I've discovered brands I never knew about that are now my favorites."</p>
+                    <div class="testimonial-author flex items-center">
+                        <div class="author-avatar w-12 h-12 rounded-full overflow-hidden mr-4 bg-gradient-to-br from-accent to-primary flex items-center justify-center">
+                            <i class="fas fa-user text-white"></i>
+                        </div>
+                        <div class="author-details">
+                            <h4 class="font-semibold mb-1 text-light">Jessica Williams</h4>
+                            <p class="text-[#a0a0d0] text-sm">Fashion Blogger</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Newsletter -->
+    <section class="container mx-auto px-5">
+        <div class="newsletter bg-glass rounded-2xl p-12 text-center mb-20">
+            <h2 class="text-3xl mb-5 text-light">Subscribe to our Newsletter</h2>
+            <p class="text-[#a0a0d0] mb-8 max-w-2xl mx-auto">Get the latest updates on new products, special offers, and future tech delivered straight to your inbox.</p>
+            <form class="newsletter-form flex flex-col md:flex-row max-w-2xl mx-auto">
+                <input type="email" class="newsletter-input flex-1 py-4 px-5 rounded-l-full md:rounded-r-none rounded-r-full md:rounded-l-full border border-glassBorder bg-darker text-light mb-3 md:mb-0" placeholder="Your email address">
+                <button type="submit" class="newsletter-button py-4 px-8 rounded-r-full md:rounded-l-none rounded-l-full md:rounded-r-full border-none bg-gradient-primary text-white font-semibold cursor-pointer">Subscribe</button>
+            </form>
+        </div>
+    </section>
+    
+    <!-- Footer -->
+    <footer id="about" class="bg-dark border-t border-glassBorder pt-16 pb-8">
+        <div class="container mx-auto px-5">
+            <div class="footer-content grid grid-cols-1 md:grid-cols-4 gap-10 mb-10">
+                <div class="footer-column">
+                    <h3 class="text-lg mb-5 text-primary">NEXA</h3>
+                    <p class="text-[#a0a0d0]">The future of shopping is here. Experience the next generation of e-commerce with cutting-edge technology and personalized service.</p>
+                </div>
+                
+                <div class="footer-column">
+                    <h3 class="text-lg mb-5 text-primary">Shop</h3>
+                    <ul class="footer-links list-none">
+                        <li class="mb-3"><a href="#categories" class="text-[#a0a0d0] no-underline transition-all duration-300 hover:text-primary">Electronics</a></li>
+                        <li class="mb-3"><a href="#categories" class="text-[#a0a0d0] no-underline transition-all duration-300 hover:text-primary">Fashion</a></li>
+                        <li class="mb-3"><a href="#categories" class="text-[#a0a0d0] no-underline transition-all duration-300 hover:text-primary">Home & Kitchen</a></li>
+                        <li class="mb-3"><a href="#categories" class="text-[#a0a0d0] no-underline transition-all duration-300 hover:text-primary">Health & Beauty</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3 class="text-lg mb-5 text-primary">Help</h3>
+                    <ul class="footer-links list-none">
+                        <li class="mb-3"><a href="#" class="text-[#a0a0d0] no-underline transition-all duration-300 hover:text-primary">Customer Service</a></li>
+                        <li class="mb-3"><a href="#" class="text-[#a0a0d0] no-underline transition-all duration-300 hover:text-primary">Track Order</a></li>
+                        <li class="mb-3"><a href="#" class="text-[#a0a0d0] no-underline transition-all duration-300 hover:text-primary">Returns & Exchanges</a></li>
+                        <li class="mb-3"><a href="#" class="text-[#a0a0d0] no-underline transition-all duration-300 hover:text-primary">Contact Us</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3 class="text-lg mb-5 text-primary">Newsletter</h3>
+                    <p class="text-[#a0a0d0]">Subscribe to get special offers, free giveaways, and future-ready shopping experiences.</p>
+                    <div class="footer-subscribe mt-4">
+                        <input type="email" placeholder="Your email address" class="bg-glass border border-glassBorder py-3 px-4 rounded-full w-full text-light">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom text-center pt-8 border-t border-glassBorder text-[#a0a0d0] text-sm">
+                <p>&copy; 2023 NEXA. All rights reserved. The future of shopping is here.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Welcome animation
+        document.addEventListener('DOMContentLoaded', function() {
+            const welcomeOverlay = document.getElementById('welcome-overlay');
+            
+            // Show welcome message for 3 seconds then fade out
+            setTimeout(() => {
+                welcomeOverlay.classList.add('opacity-0');
+                
+                // Remove from DOM after animation completes
+                setTimeout(() => {
+                    welcomeOverlay.style.display = 'none';
+                }, 1000);
+            }, 3000);
+            
+            // Initialize cart
+            updateCartCount();
+            
+            // Initialize hero slider
+            initHeroSlider();
+            
+            // Initialize product animations
+            animateProductsOnScroll();
+        });
+
+        // Hero Slider functionality
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.hero-slide');
+        const indicators = document.querySelectorAll('.indicator');
+        
+        function initHeroSlider() {
+            // Auto-advance slides every 5 seconds
+            setInterval(nextSlide, 5000);
+            
+            // Add click handlers to indicators
+            indicators.forEach((indicator, index) => {
+                indicator.addEventListener('click', () => goToSlide(index));
+            });
+        }
+        
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % slides.length;
+            updateSlider();
+        }
+        
+        function goToSlide(index) {
+            currentSlide = index;
+            updateSlider();
+        }
+        
+        function updateSlider() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'prev');
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                } else if (index < currentSlide) {
+                    slide.classList.add('prev');
+                }
+            });
+            
+            indicators.forEach((indicator, index) => {
+                indicator.classList.toggle('bg-primary', index === currentSlide);
+                indicator.classList.toggle('bg-gray-500', index !== currentSlide);
+            });
+        }
+
+        // Mobile menu toggle
+        document.getElementById('menu-toggle').addEventListener('click', function() {
+            const nav = document.getElementById('nav');
+            const navUl = nav.querySelector('ul');
+            
+            if (navUl.classList.contains('hidden')) {
+                navUl.classList.remove('hidden');
+                navUl.classList.add('flex', 'flex-col', 'absolute', 'top-full', 'left-0', 'right-0', 'bg-dark', 'p-5', 'border-t', 'border-glassBorder', 'z-50', 'gap-4');
+            } else {
+                navUl.classList.add('hidden');
+                navUl.classList.remove('flex', 'flex-col', 'absolute', 'top-full', 'left-0', 'right-0', 'bg-dark', 'p-5', 'border-t', 'border-glassBorder', 'z-50', 'gap-4');
+            }
+        });
+
+        // Close mobile menu when clicking on links
+        document.querySelectorAll('nav a').forEach(link => {
+            link.addEventListener('click', function() {
+                const nav = document.getElementById('nav');
+                const navUl = nav.querySelector('ul');
+                navUl.classList.add('hidden');
+                navUl.classList.remove('flex', 'flex-col', 'absolute', 'top-full', 'left-0', 'right-0', 'bg-dark', 'p-5', 'border-t', 'border-glassBorder', 'z-50', 'gap-4');
+            });
+        });
+
+        // Theme toggle functionality
+        document.getElementById('theme-toggle').addEventListener('click', function() {
+            document.body.classList.toggle('light-theme');
+            const thumb = document.getElementById('theme-thumb');
+            
+            if (document.body.classList.contains('light-theme')) {
+                thumb.style.transform = 'translateX(32px)';
+            } else {
+                thumb.style.transform = 'translateX(0)';
+            }
+            
+            // Save theme preference to localStorage
+            const isLightTheme = document.body.classList.contains('light-theme');
+            localStorage.setItem('theme', isLightTheme ? 'light' : 'dark');
+        });
+
+        // Check for saved theme preference
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'light') {
+            document.body.classList.add('light-theme');
+            document.getElementById('theme-thumb').style.transform = 'translateX(32px)';
+        }
+
+        // Shopping cart functionality
+        let cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+        
+        // Add to cart buttons
+        document.querySelectorAll('.add-to-cart').forEach(button => {
+            button.addEventListener('click', function() {
+                const id = this.getAttribute('data-id');
+                const name = this.getAttribute('data-name');
+                const price = parseFloat(this.getAttribute('data-price'));
+                const image = this.getAttribute('data-image');
+                
+                addToCart(id, name, price, image);
+                
+                // Add animation to button
+                this.classList.add('animate-pulse-cart');
+                setTimeout(() => {
+                    this.classList.remove('animate-pulse-cart');
+                }, 500);
+            });
+        });
+
+        // Cart sidebar toggle
+        document.getElementById('cart-btn').addEventListener('click', function() {
+            const cartSidebar = document.getElementById('cart-sidebar');
+            cartSidebar.style.right = '0';
+        });
+
+        document.getElementById('close-cart').addEventListener('click', function() {
+            const cartSidebar = document.getElementById('cart-sidebar');
+            cartSidebar.style.right = '-100%';
+        });
+
+        function addToCart(id, name, price, image) {
+            const existingItem = cartItems.find(item => item.id === id);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cartItems.push({
+                    id: id,
+                    name: name,
+                    price: price,
+                    image: image,
+                    quantity: 1
+                });
+            }
+            
+            localStorage.setItem('cartItems', JSON.stringify(cartItems));
+            updateCartDisplay();
+            updateCartCount();
+        }
+
+        function updateCartDisplay() {
+            const cartItemsContainer = document.getElementById('cart-items');
+            const cartTotalPrice = document.getElementById('cart-total-price');
+            
+            cartItemsContainer.innerHTML = '';
+            let total = 0;
+            
+            cartItems.forEach(item => {
+                total += item.price * item.quantity;
+                
+                const cartItem = document.createElement('div');
+                cartItem.className = 'cart-item flex items-center gap-4 p-4 bg-glass rounded-xl mb-4';
+                cartItem.innerHTML = `
+                    <div class="item-image w-16 h-16 bg-gradient-to-br from-primary to-secondary rounded-lg flex items-center justify-center">
+                        <i class="fas fa-${item.image} text-white"></i>
+                    </div>
+                    <div class="item-details flex-1">
+                        <h4 class="font-semibold text-light">${item.name}</h4>
+                        <p class="text-primary">$${item.price.toFixed(2)}</p>
+                    </div>
+                    <div class="item-quantity flex items-center gap-2">
+                        <button class="quantity-btn bg-glass border border-glassBorder w-8 h-8 rounded-full flex items-center justify-center text-light cursor-pointer" onclick="updateQuantity('${item.id}', -1)">-</button>
+                        <span class="text-light">${item.quantity}</span>
+                        <button class="quantity-btn bg-glass border border-glassBorder w-8 h-8 rounded-full flex items-center justify-center text-light cursor-pointer" onclick="updateQuantity('${item.id}', 1)">+</button>
+                    </div>
+                `;
+                cartItemsContainer.appendChild(cartItem);
+            });
+            
+            cartTotalPrice.textContent = `$${total.toFixed(2)}`;
+        }
+
+        function updateQuantity(id, change) {
+            const item = cartItems.find(item => item.id === id);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    cartItems = cartItems.filter(item => item.id !== id);
+                }
+            }
+            
+            localStorage.setItem('cartItems', JSON.stringify(cartItems));
+            updateCartDisplay();
+            updateCartCount();
+        }
+
+        function updateCartCount() {
+            const cartCount = document.getElementById('cart-count');
+            const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+            cartCount.textContent = totalItems;
+        }
+
+        function animateProductsOnScroll() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            });
+
+            document.querySelectorAll('.product-card, .category-card, .feature-card').forEach(card => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(30px)';
+                card.style.transition = 'all 0.6s ease';
+                observer.observe(card);
+            });
+        }
+
+        // Initialize cart display
+        updateCartDisplay();
+    </script>
+</body>
+</html>
+
